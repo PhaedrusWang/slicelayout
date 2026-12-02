@@ -1,0 +1,35 @@
+{
+  "name": "slicelayout",
+  "version": "0.1.0",
+  "description": "Zero-gap guillotine tiling for content-weighted cards: fills a rectangle exactly, keeps aspect ratios bounded, mostly preserves reading order, and avoids visible rows/columns.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "npx serve ."
+  },
+  "keywords": [
+    "layout",
+    "tiling",
+    "guillotine",
+    "masonry",
+    "dashboard",
+    "kanban",
+    "grid"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "types": "./src/index.d.ts",
+  "author": "PhaedrusWang <psywyq@gmail.com>"
+}

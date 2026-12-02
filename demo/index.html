@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>slicelayout — demo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0c10;
+    --panel: #12161d;
+    --panel-2: #161b24;
+    --line: #1e2530;
+    --line-2: #2a3341;
+    --fg: #e8edf5;
+    --fg-dim: #7c8798;
+    --fg-dim-2: #5a6474;
+    --accent: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 13px/1.55 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    flex: none; display: flex; align-items: center; gap: 20px;
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #0e1116, #0a0c10);
+  }
+  .brand { font-size: 14px; font-weight: 650; letter-spacing: .2px; margin-right: 4px; }
+  .brand i { color: var(--accent); font-style: normal; }
+  label { display: flex; align-items: center; gap: 8px; color: var(--fg-dim); font-size: 12px; }
+  input[type=range] { width: 88px; accent-color: var(--accent); }
+  b { color: var(--fg); font-weight: 550; font-variant-numeric: tabular-nums; min-width: 30px; }
+
+  .hud { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+  .hud .big { text-align: right; }
+  .hud .big span { display: block; color: var(--fg-dim-2); font-size: 11px; letter-spacing: .4px; }
+  .hud .big b { font-size: 21px; font-weight: 600; letter-spacing: -.3px; }
+  .hud .kv { color: var(--fg-dim-2); font-size: 11px; }
+  .hud .kv b { font-size: 12px; color: var(--fg-dim); }
+
+  #board { flex: 1; position: relative; margin: 16px; }
+
+  .card {
+    position: absolute; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 20px -12px rgba(0,0,0,.9);
+    padding: 13px 15px;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--c, var(--accent)); opacity: .85;
+  }
+  .card .top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .chip {
+    font-size: 10px; line-height: 1; padding: 4px 6px; border-radius: 5px;
+    background: color-mix(in srgb, var(--c) 18%, transparent);
+    color: var(--c); font-weight: 600; letter-spacing: .3px;
+  }
+  .card h3 { margin: 0 0 5px; font-size: 14px; font-weight: 600; letter-spacing: .1px; }
+  .card .meta { color: var(--fg-dim-2); font-size: 11px; }
+  .card .bar { position: absolute; left: 15px; right: 15px; bottom: 13px; height: 3px;
+               border-radius: 2px; background: #1b212b; overflow: hidden; }
+  .card .bar i { display: block; height: 100%; border-radius: 2px; background: var(--c); opacity: .9; }
+  .card.mini { padding: 9px 11px; }
+  .card.mini h3 { font-size: 12px; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">slice<i>layout</i></div>
+  <label title="默认是真实看板的权重分布；拖动后切换成可调的模拟分布">权重落差 <input id="spread" type="range" min="2" max="12" step="1" value="7"><b id="v-spread">7</b></label>
+  <label>比例上限 <input id="ratio" type="range" min="1.4" max="3" step="0.1" value="2.2"><b id="v-ratio">2.2</b></label>
+  <label>允许乱序 <input id="tol" type="range" min="0" max="40" step="5" value="10"><b id="v-tol">10%</b></label>
+  <label>目标规整度 <input id="uni" type="range" min="0" max="100" step="5" value="0"><b id="v-uni">最低</b></label>
+  <div class="hud">
+    <div class="big"><span>规整度</span><b id="hud-uni">—</b></div>
+    <div class="kv">越界 <b id="hud-over">0</b></div>
+    <div class="kv">逆序 <b id="hud-inv">0</b></div>
+    <div class="kv">接缝 <b id="hud-th">0</b></div>
+    <div class="kv"><b id="hud-ms">0ms</b></div>
+  </div>
+</header>
+<div id="board"></div>
+
+<script type="module">
+import { layout } from '../src/index.js';
+
+let REAL = true;
+const N = 18;
+const PALETTE = ['#5b8cff','#59c3c3','#f2b45c','#c78bff','#6fcf97','#ef8f8f','#7aa2f7'];
+const NAMES = ['Atlas','Beacon','Cinder','Drift','Ember','Fable','Grove','Halo','Iris','Jade',
+               'Kite','Lumen','Mint','Nova','Onyx','Pearl','Quill','Rune'];
+const STAGES = ['进行中','验证中','概念','已归档'];
+
+// 真实看板的权重分布（已脱敏：只剩数字，没有任何项目信息）
+// 一屏 18 个项目，文档数从 63 份到 1 份 —— 这是最典型的「大小卡并存」场景
+const REAL_WEIGHTS = [63, 22, 9, 3, 5, 2, 3, 1, 1, 7, 6, 4, 4, 1, 1, 1, 2, 5];
+
+let cards = [];
+function makeCards(spread, useReal = true) {
+  cards = Array.from({ length: N }, (_, i) => {
+    let weight;
+    if (useReal) {
+      weight = REAL_WEIGHTS[i];                       // 默认：真实分布
+    } else {
+      const r = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
+      weight = Math.round(1 + r * spread * spread);   // 拖滑块时：可调分布
+    }
+    return {
+      id: i, weight,
+      title: NAMES[i % NAMES.length],
+      stage: STAGES[i % STAGES.length],
+      color: PALETTE[i % PALETTE.length],
+    };
+  }).sort((a, b) => b.weight - a.weight);
+}
+
+const board = document.getElementById('board');
+const $ = (id) => document.getElementById(id);
+let timer = null;
+
+function render() {                 // 拖动滑块时防抖
+  clearTimeout(timer);
+  timer = setTimeout(draw, 55);
+}
+
+function draw() {
+  const W = board.clientWidth, H = board.clientHeight;
+  if (W < 60 || H < 60) return;
+
+  const t0 = performance.now();
+  const { boxes, stats } = layout(cards, {
+    width: W, height: H,
+    maxRatio: +$('ratio').value,
+    tolerance: +$('tol').value / 100,
+    targetUniformity: +$('uni').value ? +$('uni').value / 100 : null,
+    seed: 7,
+  });
+  const ms = performance.now() - t0;
+
+  board.replaceChildren(...boxes.map((b) => {
+    const c = cards.find((x) => x.id === b.id);
+    const el = document.createElement('div');
+    const mini = b.h < 96 || b.w < 150;
+    el.className = 'card' + (mini ? ' mini' : '');
+    el.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--c:${c.color}`;
+    const pct = Math.min(100, (c.weight / 60) * 100);
+    el.innerHTML = mini
+      ? `<h3>${c.title}</h3>`
+      : `<div class="top"><span class="chip">${c.stage}</span></div>
+         <h3>${c.title}</h3>
+         <div class="meta">${c.weight} 项 · ${(b.w / b.h).toFixed(2)}</div>
+         <div class="bar"><i style="width:${pct}%"></i></div>`;
+    return el;
+  }));
+
+  $('hud-uni').textContent = Math.round(stats.uniformity * 100) + '%';
+  $('hud-over').textContent = stats.over;
+  $('hud-inv').textContent = stats.inversions;
+  $('hud-th').textContent = stats.throughLines;
+  $('hud-ms').textContent = ms.toFixed(0) + 'ms';
+}
+
+// URL 参数，方便截图和分享某个状态：?tol=25&ratio=2.4&spread=9&uni=0
+const qp = new URLSearchParams(location.search);
+const SYNC = { spread: 'spread', ratio: 'ratio', tol: 'tol', uni: 'uni' };
+for (const [k, id] of Object.entries(SYNC)) {
+  if (qp.has(k)) { $(id).value = qp.get(k); }
+}
+for (const id of Object.keys(SYNC)) {
+  const v = $(id).value;
+  $('v-' + id).textContent = id === 'tol' ? v + '%' : id === 'uni' ? (v === '0' ? '最低' : v + '%') : v;
+}
+
+for (const id of Object.keys(SYNC)) {
+  $(id).addEventListener('input', () => {
+    const v = $(id).value;
+    $('v-' + id).textContent = id === 'tol' ? v + '%' : id === 'uni' ? (v === '0' ? '最低' : v + '%') : v;
+    if (id === 'spread') { REAL = false; makeCards(+v, false); }
+    render();
+  });
+}
+
+makeCards(+$('spread').value);
+new ResizeObserver(render).observe(board);
+requestAnimationFrame(() => requestAnimationFrame(() => { draw(); render(); }));
+setTimeout(() => { if (!board.children.length) draw(); }, 350);
+</script>
+</body>
+</html>
