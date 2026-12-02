@@ -2,7 +2,7 @@
 
 **零缝隙的加权平铺。** 给一组权重和一个矩形，拿回一组恰好铺满它的矩形：不留空、底部齐平、互不重叠，宽高比始终在范围内，阅读顺序大致保持，而且**看不出横竖方向的网格感**。
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [在线 demo](https://phaedruswang.github.io/slicelayout/demo/)
 
 ![demo](docs/demo.gif)
 

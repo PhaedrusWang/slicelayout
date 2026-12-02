@@ -31,5 +31,13 @@
     "node": ">=18"
   },
   "types": "./src/index.d.ts",
-  "author": "PhaedrusWang <psywyq@gmail.com>"
+  "author": "PhaedrusWang <psywyq@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PhaedrusWang/slicelayout.git"
+  },
+  "homepage": "https://github.com/PhaedrusWang/slicelayout#readme",
+  "bugs": {
+    "url": "https://github.com/PhaedrusWang/slicelayout/issues"
+  }
 }
