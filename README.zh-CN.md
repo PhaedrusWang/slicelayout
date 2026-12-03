@@ -1,11 +1,11 @@
-# slicelayout
+# tilefit
 
-[![test](https://github.com/PhaedrusWang/slicelayout/actions/workflows/test.yml/badge.svg)](https://github.com/PhaedrusWang/slicelayout/actions/workflows/test.yml)
+[![test](https://github.com/PhaedrusWang/tilefit/actions/workflows/test.yml/badge.svg)](https://github.com/PhaedrusWang/tilefit/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **零缝隙的加权平铺。** 给一组权重和一个矩形，拿回一组恰好铺满它的矩形：不留空、底部齐平、互不重叠，宽高比始终在范围内，阅读顺序大致保持，而且**看不出横竖方向的网格感**。
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [在线 demo](https://phaedruswang.github.io/slicelayout/demo/)
+[English](README.md) · [简体中文](README.zh-CN.md) · [在线 demo](https://phaedruswang.github.io/tilefit/demo/)
 
 ![demo](docs/demo.gif)
 
@@ -25,13 +25,13 @@
 | 瀑布流 masonry | 底部参差，铺不满 |
 | Treemap（guillotine + 严格顺序） | 要保持阅读顺序就必须先横切 → 全宽横带 → 还是网格 |
 
-`slicelayout` 保住“铺满”，只放弃“网格”。关键一步：**松开“顺序必须 100% 正确”**。
+`tilefit` 保住“铺满”，只放弃“网格”。关键一步：**松开“顺序必须 100% 正确”**。
 用一小部分、有上限的卡片换位，换来接缝错开。
 
 ## 安装
 
 ```bash
-npm install slicelayout
+npm install tilefit
 ```
 
 零依赖、纯 ESM、不碰 DOM。也可以直接拷 `src/` 目录。
@@ -39,7 +39,7 @@ npm install slicelayout
 ## 用法
 
 ```js
-import { layout } from 'slicelayout';
+import { layout } from 'tilefit';
 
 const { boxes, stats } = layout(
   [{ id: 'a', weight: 40 }, { id: 'b', weight: 12 }, { id: 'c', weight: 3 }],
@@ -144,7 +144,7 @@ layout(items, { width, height, order: ['c', 'a', 'b'] })  // 传 id 或下标都
 ## 瀑布流兜底
 
 ```js
-import { masonry } from 'slicelayout';
+import { masonry } from 'tilefit';
 const { boxes, height } = masonry(items, { width: 1200, columnWidth: 300 });
 ```
 

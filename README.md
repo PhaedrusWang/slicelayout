@@ -1,11 +1,11 @@
-# slicelayout
+# tilefit
 
-[![test](https://github.com/PhaedrusWang/slicelayout/actions/workflows/test.yml/badge.svg)](https://github.com/PhaedrusWang/slicelayout/actions/workflows/test.yml)
+[![test](https://github.com/PhaedrusWang/tilefit/actions/workflows/test.yml/badge.svg)](https://github.com/PhaedrusWang/tilefit/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Zero-gap weighted tiling.** Give it a list of weights and a box; get back rectangles that fill the box exactly — no holes, flush bottom, no overlaps — with aspect ratios kept in bounds, reading order roughly preserved, and no visible rows or columns.
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Live demo](https://phaedruswang.github.io/slicelayout/demo/)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Live demo](https://phaedruswang.github.io/tilefit/demo/)
 
 ![demo](docs/demo.gif)
 
@@ -26,12 +26,12 @@ Every existing layout style fails at one of these:
 | Masonry | Ragged bottom, doesn't fill |
 | Treemap (guillotine, strict order) | To keep reading order you must cut horizontally first → full-width bands → still a grid |
 
-`slicelayout` keeps the fill and drops the grid. The trick: **let go of "order must be 100% correct"**. A small, bounded amount of card swapping buys staggered seams.
+`tilefit` keeps the fill and drops the grid. The trick: **let go of "order must be 100% correct"**. A small, bounded amount of card swapping buys staggered seams.
 
 ## Install
 
 ```bash
-npm install slicelayout
+npm install tilefit
 ```
 
 Zero dependencies. Pure ESM. No DOM. You can also just copy `src/`.
@@ -39,7 +39,7 @@ Zero dependencies. Pure ESM. No DOM. You can also just copy `src/`.
 ## Use
 
 ```js
-import { layout } from 'slicelayout';
+import { layout } from 'tilefit';
 
 const { boxes, stats } = layout(
   [{ id: 'a', weight: 40 }, { id: 'b', weight: 12 }, { id: 'c', weight: 3 }],
@@ -147,7 +147,7 @@ The library reports rather than pretends:
 ## Masonry fallback
 
 ```js
-import { masonry } from 'slicelayout';
+import { masonry } from 'tilefit';
 const { boxes, height } = masonry(items, { width: 1200, columnWidth: 300 });
 ```
 

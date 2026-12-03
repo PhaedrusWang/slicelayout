@@ -1,5 +1,5 @@
 {
-  "name": "slicelayout",
+  "name": "tilefit",
   "version": "0.1.0",
   "description": "Zero-gap guillotine tiling for content-weighted cards: fills a rectangle exactly, keeps aspect ratios bounded, mostly preserves reading order, and avoids visible rows/columns.",
   "type": "module",
@@ -34,10 +34,10 @@
   "author": "PhaedrusWang <psywyq@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PhaedrusWang/slicelayout.git"
+    "url": "git+https://github.com/PhaedrusWang/tilefit.git"
   },
-  "homepage": "https://github.com/PhaedrusWang/slicelayout#readme",
+  "homepage": "https://github.com/PhaedrusWang/tilefit#readme",
   "bugs": {
-    "url": "https://github.com/PhaedrusWang/slicelayout/issues"
+    "url": "https://github.com/PhaedrusWang/tilefit/issues"
   }
 }
