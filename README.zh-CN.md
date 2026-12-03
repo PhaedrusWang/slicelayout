@@ -7,6 +7,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [在线 demo](https://phaedruswang.github.io/tilefit/demo/)
 
+> **一句话：** 想象砖墙，而不是棋盘——砖缝故意错开，墙面照样严丝合缝地铺满。
+
 ![demo](docs/demo.gif)
 
 > 上面这段动画只动了一个参数：**目标规整度 60% → 100%**。

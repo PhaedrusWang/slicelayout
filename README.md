@@ -7,6 +7,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Live demo](https://phaedruswang.github.io/tilefit/demo/)
 
+> **In one line:** think brickwork, not a chessboard — the rows are offset on purpose, and the wall still fills exactly.
+
 ![demo](docs/demo.gif)
 
 > The animation above only moves one control: **target uniformity 60% → 100%**.
